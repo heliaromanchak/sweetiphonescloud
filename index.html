@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mini Phones</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:-apple-system, sans-serif;
+background:#f8fbff;
+color:#111;
+}
+
+/* header */
+
+header{
+text-align:center;
+padding:20px;
+font-size:22px;
+font-weight:600;
+}
+
+/* layout */
+
+.products{
+display:flex;
+flex-direction:column;
+gap:20px;
+padding:15px;
+}
+
+/* card */
+
+.card{
+background:#fff;
+border-radius:18px;
+padding:15px;
+box-shadow:0 8px 20px rgba(0,0,0,0.06);
+cursor:pointer;
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:contain;
+}
+
+.card h3{
+font-size:15px;
+margin:10px 0 5px;
+}
+
+.card p{
+font-size:13px;
+color:#666;
+margin-bottom:10px;
+}
+
+/* colors */
+
+.colors{
+display:flex;
+justify-content:center;
+gap:6px;
+margin-bottom:10px;
+}
+
+.colors span{
+width:14px;
+height:14px;
+border-radius:50%;
+border:2px solid #ddd;
+cursor:pointer;
+}
+
+.colors span.active{
+border:2px solid black;
+}
+
+/* memory */
+
+.memory{
+display:flex;
+justify-content:center;
+gap:6px;
+}
+
+.memory span{
+font-size:12px;
+padding:5px 8px;
+border-radius:8px;
+background:#f2f2f2;
+cursor:pointer;
+}
+
+.memory span.active{
+background:black;
+color:white;
+}
+
+/* cart */
+
+.nav{
+position:fixed;
+bottom:0;
+width:100%;
+background:white;
+display:flex;
+justify-content:space-around;
+padding:12px 0;
+box-shadow:0 -4px 12px rgba(0,0,0,0.1);
+}
+
+.cart-count{
+position:absolute;
+top:-5px;
+right:-10px;
+background:red;
+color:white;
+font-size:10px;
+padding:2px 5px;
+border-radius:50%;
+}
+
+.cart-modal{
+position:fixed;
+bottom:-100%;
+left:0;
+width:100%;
+background:white;
+border-radius:20px 20px 0 0;
+padding:20px;
+transition:.4s;
+}
+
+.cart-modal.show{
+bottom:0;
+}
+
+.cart-item{
+display:flex;
+gap:10px;
+margin-bottom:10px;
+}
+
+.cart-item img{
+width:50px;
+}
+
+.checkout{
+margin-top:15px;
+background:black;
+color:white;
+padding:14px;
+border:none;
+width:100%;
+border-radius:12px;
+}
+
+/* overlay */
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+opacity:0;
+pointer-events:none;
+transition:.3s;
+}
+
+.overlay.show{
+opacity:1;
+pointer-events:auto;
+}
+
+.check{
+font-size:90px;
+color:#00ffcc;
+text-shadow:0 0 20px #00ffcc;
+}
+
+.truck{
+font-size:60px;
+margin-top:20px;
+transform:translateX(-100vw);
+animation:drive 2s forwards;
+}
+
+@keyframes drive{
+to{transform:translateX(0);}
+}
+
+</style>
+</head>
+
+<body>
+
+<header>Mini Phone Collection</header>
+
+<section class="products" id="products"></section>
+
+<div class="nav">
+<i class="fa-solid fa-house"></i>
+<i class="fa-solid fa-magnifying-glass"></i>
+
+<div style="position:relative">
+<i class="fa-solid fa-cart-shopping" onclick="openCart()"></i>
+<span class="cart-count" id="count">0</span>
+</div>
+</div>
+
+<div class="cart-modal" id="cartModal">
+<h3>Your Cart</h3>
+<div id="cartItems"></div>
+<button class="checkout" onclick="checkout()">✔</button>
+</div>
+
+<div class="overlay" id="overlay">
+<div class="check">✔</div>
+<i class="fa-solid fa-truck truck"></i>
+</div>
+
+<script>
+
+const phones=[
+
+{
+img:"https://i.pinimg.com/736x/cb/f9/d3/cbf9d38aea34354000a3c1583239e96e.jpg",
+name:"SOYES XS11 Mini Phone",
+desc:"Ultra-compact mini phone designed for portability."
+},
+
+{
+img:"https://i.pinimg.com/1200x/79/c0/94/79c09429b2e4169b6ba8327c02e78a82.jpg",
+name:"BM10 Mini Phone",
+desc:"Lightweight nano phone for everyday minimal use."
+},
+
+{
+img:"https://i.pinimg.com/1200x/89/4e/83/894e83a0939665b05528030825dfe87c.jpg",
+name:"SOYES XS12 Mini Phone",
+desc:"Stylish small-size phone with modern look."
+},
+
+{
+img:"https://i.pinimg.com/736x/1a/2d/73/1a2d730b10ccc730c5a1c6c0245b11cf.jpg",
+name:"Card Phone Mini X",
+desc:"Slim credit-card style compact phone."
+},
+
+{
+img:"https://i.pinimg.com/736x/68/8d/26/688d260d079ed505dadaa9ae992c10b0.jpg",
+name:"SOYES Nano Mini",
+desc:"Pocket-friendly nano device with simple interface."
+},
+
+{
+img:"https://i.pinimg.com/736x/58/e8/5c/58e85c0c30641afa453ef90b9ed1375b.jpg",
+name:"Mini Phone BM50",
+desc:"Compact phone with clean and minimal design."
+},
+
+{
+img:"https://i.pinimg.com/1200x/2e/95/97/2e9597481acf2122d37f49583ab8915d.jpg",
+name:"SOYES XS Mini Pro",
+desc:"Premium mini device with smooth usability."
+},
+
+{
+img:"https://i.pinimg.com/1200x/8e/11/58/8e11585f1a304e610d22df9e8e698caa.jpg",
+name:"Nano Phone Lite",
+desc:"Ultra-light mini phone for simple communication."
+}
+
+]
+
+let cart=[]
+
+const container=document.getElementById("products")
+
+phones.forEach(phone=>{
+
+const card=document.createElement("div")
+card.className="card"
+
+card.innerHTML=`
+<img src="${phone.img}">
+<h3>${phone.name}</h3>
+<p>${phone.desc}</p>
+
+<div class="colors">
+<span style="background:#000" onclick="color(this,event)"></span>
+<span style="background:#ccc" onclick="color(this,event)"></span>
+<span style="background:#7aaeff" onclick="color(this,event)"></span>
+</div>
+
+<div class="memory">
+<span onclick="mem(this,event)">32GB</span>
+<span onclick="mem(this,event)">64GB</span>
+<span onclick="mem(this,event)">120GB</span>
+</div>
+`
+
+card.onclick=()=>{
+
+const selectedMemory=card.querySelector(".memory .active")
+
+if(!selectedMemory){
+alert("Select memory first")
+return
+}
+
+cart.push({
+img:phone.img,
+name:phone.name,
+memory:selectedMemory.innerText
+})
+
+updateCart()
+}
+
+container.appendChild(card)
+
+})
+
+function color(el,e){
+e.stopPropagation()
+el.parentElement.querySelectorAll("span").forEach(s=>s.classList.remove("active"))
+el.classList.add("active")
+}
+
+function mem(el,e){
+e.stopPropagation()
+el.parentElement.querySelectorAll("span").forEach(s=>s.classList.remove("active"))
+el.classList.add("active")
+}
+
+function updateCart(){
+
+document.getElementById("count").innerText=cart.length
+
+const list=document.getElementById("cartItems")
+list.innerHTML=""
+
+cart.forEach(i=>{
+list.innerHTML+=`
+<div class="cart-item">
+<img src="${i.img}">
+${i.name} (${i.memory})
+</div>`
+})
+
+}
+
+function openCart(){
+document.getElementById("cartModal").classList.toggle("show")
+}
+
+function checkout(){
+
+document.getElementById("overlay").classList.add("show")
+
+confetti({
+particleCount:200,
+spread:120
+})
+
+setTimeout(()=>{
+document.getElementById("overlay").classList.remove("show")
+},3000)
+
+}
+
+</script>
+
+</body>
+</html>
